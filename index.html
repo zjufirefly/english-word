@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英语单词背诵软件</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        .file-selector {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .file-selector select {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .file-selector label {
+            font-weight: bold;
+            color: #444;
+        }
+        body {
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            display: flex;
+        }
+        .main-content {
+            flex: 1;
+            padding-right: 20px;
+        }
+        .wrong-words-section {
+            width: 250px;
+            padding-left: 20px;
+            border-left: 1px solid #eee;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .input-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+        .input-section h2 {
+            margin-bottom: 10px;
+            font-size: 18px;
+            color: #444;
+        }
+        textarea {
+            width: 100%;
+            height: 100px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            resize: vertical;
+        }
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+        button {
+            padding: 8px 15px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .mode-switch {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .mode-switch button {
+            margin: 0 10px;
+            background-color: #2196F3;
+        }
+        .mode-switch button.active {
+            background-color: #0b7dda;
+            font-weight: bold;
+        }
+        .quiz-section {
+            display: none;
+            padding: 20px;
+            background-color: #f0f8ff;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .quiz-section.active {
+            display: block;
+        }
+        .word-display {
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .option {
+            padding: 10px;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .option:hover {
+            background-color: #e9e9e9;
+        }
+        .option.correct {
+            background-color: #dff0d8;
+            border-color: #d6e9c6;
+            color: #3c763d;
+        }
+        .option.incorrect {
+            background-color: #f2dede;
+            border-color: #ebccd1;
+            color: #a94442;
+        }
+        .stats {
+            text-align: center;
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #e7f3fe;
+            border-radius: 5px;
+        }
+        .progress-bar {
+            height: 20px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        .progress {
+            height: 100%;
+            background-color: #4CAF50;
+            width: 0%;
+            transition: width 0.5s;
+        }
+        .wrong-words-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #d9534f;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #eee;
+        }
+        .wrong-word-item {
+            padding: 8px 0;
+            border-bottom: 1px dashed #eee;
+            font-size: 14px;
+            color: #666;
+        }
+        .wrong-words-clear {
+            margin-top: 15px;
+            text-align: center;
+        }
+        .wrong-words-clear button {
+            background-color: #d9534f;
+            font-size: 12px;
+            padding: 5px 10px;
+        }
+        .wrong-words-clear button:hover {
+            background-color: #c9302c;
+        }
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            .container {
+                flex-direction: column;
+                padding: 15px;
+            }
+            .main-content {
+                padding-right: 0;
+                margin-bottom: 20px;
+            }
+            .wrong-words-section {
+                width: 100%;
+                padding-left: 0;
+                border-left: none;
+                border-top: 1px solid #eee;
+                padding-top: 20px;
+            }
+            .word-display {
+                font-size: 20px;
+            }
+            .options {
+                grid-template-columns: 1fr;
+            }
+            .option {
+                padding: 15px;
+                font-size: 16px;
+            }
+            button {
+                padding: 12px 20px;
+                font-size: 16px;
+                width: 100%;
+                margin: 5px 0;
+            }
+            /* 发音按钮例外，不应用全宽 */
+            #speakButton {
+                width: auto;
+                padding: 8px 10px;
+                margin-left: 10px;
+            }
+            .mode-switch {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .mode-switch button {
+                margin: 0;
+            }
+            .file-selector {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .file-selector select {
+                margin: 5px 0;
+            }
+            textarea {
+                height: 120px;
+            }
+            .buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="main-content">
+            <h1>英语单词背诵软件</h1>
+            
+            <div class="input-section">
+                <h2>输入单词列表（格式：英文=中文，每行一个）</h2>
+                <div class="file-selector">
+                    <label for="wordFileSelect">选择单词文件：</label>
+                    <select id="wordFileSelect">
+                        <option value="">-- 请选择 --</option>
+                        <!-- 文件选项将通过JavaScript动态生成 -->
+                    </select>
+                    <button id="loadFileWords">加载选中文件</button>
+                </div>
+                <textarea id="wordInput" placeholder="例如：\napple=苹果\nbanana=香蕉\ncat=猫"></textarea>
+                <div class="buttons">
+                    <button id="loadWords">加载单词</button>
+                    <button id="clearWords">清空</button>
+                    <button id="loadSample">加载示例</button>
+                </div>
+            </div>
+            
+            <div class="mode-switch">
+                <button id="enToCnMode" class="active">英译中</button>
+                <button id="cnToEnMode">中译英</button>
+            </div>
+            
+            <div id="quizSection" class="quiz-section">
+                <div class="word-display-container" style="display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+                    <div class="word-display" id="questionWord"></div>
+                    <button id="speakButton" style="margin-left: 10px; background-color: #2196F3; padding: 5px 10px; border-radius: 50%;" title="重复发音">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M11.536 14.01A8.473 8.473 0 0 0 14.026 8a8.473 8.473 0 0 0-2.49-6.01l-.708.707A7.476 7.476 0 0 1 13.025 8c0 2.071-.84 3.946-2.197 5.303l.708.707z"/>
+                            <path d="M10.121 12.596A6.48 6.48 0 0 0 12.025 8a6.48 6.48 0 0 0-1.904-4.596l-.707.707A5.483 5.483 0 0 1 11.025 8a5.483 5.483 0 0 1-1.61 3.89l.706.706z"/>
+                            <path d="M8.707 11.182A4.486 4.486 0 0 0 10.025 8a4.486 4.486 0 0 0-1.318-3.182L8 5.525A3.489 3.489 0 0 1 9.025 8 3.49 3.49 0 0 1 8 10.475l.707.707zM6.717 3.55A.5.5 0 0 1 7 4v8a.5.5 0 0 1-.812.39L3.825 10.5H1.5A.5.5 0 0 1 1 10V6a.5.5 0 0 1 .5-.5h2.325l2.363-1.89a.5.5 0 0 1 .529-.06z"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="options" id="options">
+                    <!-- 选项将通过JavaScript动态生成 -->
+                </div>
+                <div class="buttons" style="margin-top: 20px;">
+                    <button id="nextQuestion">下一题</button>
+                </div>
+            </div>
+            
+            <div class="stats">
+                <div id="scoreDisplay">得分：0 / 0</div>
+                <div class="progress-bar">
+                    <div class="progress" id="progressBar"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="wrong-words-section">
+            <div id="wrongWordsList">
+                <!-- 错误单词列表将通过JavaScript动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
